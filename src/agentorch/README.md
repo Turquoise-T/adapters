@@ -50,7 +50,7 @@ agentorch-<recipe-id>/
 
 ## Run Evaluation / Harness
 
-The generated dataset runs locally. From the adapters repository root:
+Run the generated dataset locally from the adapters repository root.
 
 ```bash
 uvx --from harbor==0.29.0 harbor run -c src/agentorch/run_agentorch.yaml
@@ -58,8 +58,8 @@ uvx --from harbor==0.29.0 harbor run -p datasets/agentorch -a nop
 ```
 
 Harbor reports the mean across SOPs. The paper averages across variants, which
-weights each SOP by its variant count. To reproduce that aggregation from a
-completed Harbor job:
+weights each SOP by its variant count. Use the variant report from a completed
+Harbor job to reproduce the paper's aggregation.
 
 ```bash
 cd src/agentorch
@@ -68,7 +68,7 @@ uv run python -m agentorch.summarize /absolute/path/to/harbor/job
 
 ## Usage: Create Task Directories
 
-From the adapters repository root, prepare a local upstream checkout:
+Prepare a local upstream checkout before generating the dataset.
 
 ```bash
 git clone https://github.com/workato-devs/AgentOrch.git /tmp/AgentOrch
@@ -78,7 +78,7 @@ uv run --python 3.12 --with huggingface_hub==1.22.0 \
   python scripts/download_data.py --only benchmark
 ```
 
-Then generate tasks from the adapter package:
+Generate tasks from the adapter package within the adapters repository.
 
 ```bash
 cd src/agentorch
@@ -98,8 +98,8 @@ tasks. The generator accepts only the pinned upstream Git revision.
 Parity is pending maintainers' confirmation of model access and run settings.
 Use the same SOP IDs, model, and decoding settings on both sides. The Harbor
 parity agent should send the generated `system.txt` and `user.txt` as one
-model request and save the response as `plan.json`. The upstream side uses
-the canonical Global harness from the pinned checkout:
+model request and save the response as `plan.json`. Run the canonical Global
+harness from the pinned upstream checkout.
 
 ```bash
 export PYTHONPATH=benchmark
@@ -121,10 +121,17 @@ The endpoint and credential come from upstream's `LOCAL_LLM_BASE_URL` and
   optional arguments that the simulator treats as missing. The public schema
   rejects those values when supplied as nulls. The oracle uses the same
   submission parser and scorer as a model.
+- The offline Docker oracle finished all 650 SOPs and 3,220 variants. Mean
+  orchestration accuracy was 0.73134 across variants and 0.74450 across SOPs.
+  All variants scored 1.000 in 265 SOPs. The public parser rejected reference
+  plans covering 22 variants. The results matched standard Harbor Docker
+  trials on all five accuracy metrics for all 133 overlapping variants.
 - The Hugging Face data card lists Apache-2.0. The pinned Workato source
   checkout has no repository-wide license file. This contribution contains
   adapter code only. It leaves dataset publication pending confirmation of
   redistribution terms.
+- The verifier allows up to ten minutes per SOP. AgentOrch's runtime order
+  diagnostics can take several minutes to evaluate a long reference trace.
 
 ## Installation / Prerequisites
 
